@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>地元の神社と同じ神さまは、全国のどこに？</title>
+<meta name="description" content="地元の神社を選んでスクロールすると、地図が回って故郷が上になり、参道を進むように、同じ神さまの神社が全国に見えてきます。">
+<meta name="theme-color" content="#F2F4F2">
+<meta property="og:type" content="website">
+<meta property="og:title" content="地元の神社と同じ神さまは、全国のどこに？">
+<meta property="og:description" content="地元の神社を選んでスクロールすると、地図が回って故郷が上になり、同じ神さまの神社が全国に見えてきます。">
+<meta property="og:site_name" content="おなじ神さま">
+<meta property="og:url" content="https://architech-lab.github.io/onaji-kamisama/">
+<meta property="og:image" content="https://architech-lab.github.io/onaji-kamisama/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="entry">
+
+<!-- 入口：門と「間」の字 -->
+<main id="entry">
+  <svg id="frame" aria-hidden="true"></svg>
+  <h1 id="ask" class="v m"></h1>
+  <p id="aside" class="v m"><span>離れて</span><span>暮らす、</span><span>その間に。</span></p>
+  <button id="back" class="key m" type="button">戻る</button>
+  <button id="sound" class="key m" type="button" aria-pressed="false" aria-label="音の入切"><span class="big">音</span> <span class="state">切</span></button>
+  <div id="preffield" class="field"><label for="pref">生まれた土地</label><select id="pref" class="m"></select></div>
+  <div id="qfield" class="field"><label for="q">地元の神社の名前</label><input id="q" class="m" type="search" placeholder="例：八幡" autocomplete="off" enterkeyhint="search"></div>
+  <ul id="results" aria-label="候補"></ul>
+  <p id="hint">氏神さまが分からなければ、<br>初詣に行った神社で大丈夫です。</p>
+  <button id="browse" type="button">地図から探す</button>
+  <div id="pickmsg"></div>
+  <div id="pickbox"></div>
+</main>
+
+<!-- 選んだ後：縦スクロール1本 -->
+<div id="walk" hidden>
+  <div id="stage">
+    <canvas id="c-road" aria-hidden="true"></canvas>
+    <canvas id="c-map" aria-hidden="true"></canvas>
+    <div id="tags"></div>
+    <div id="words"></div>
+  </div>
+  <div id="track" aria-hidden="true"></div>
+  <div id="still"></div>
+  <section id="office" aria-label="社務所"><div id="paper">
+    <p id="status" aria-live="polite"></p>
+    <p id="estimate"></p>
+    <section id="near-sec"><h2>東京駅から近い神社</h2><ul id="near"></ul><button id="near-more" class="link" type="button">もっと見る</button></section>
+    <section id="share-sec"><div id="share">
+      <h2>送る</h2>
+      <p id="share-text"></p>
+      <label class="check"><input id="share-name" type="checkbox"> 神社の名前を入れる</label>
+      <div class="shares">
+        <a id="share-line" target="_blank" rel="noopener">LINE</a>
+        <a id="share-x" target="_blank" rel="noopener">X</a>
+        <a id="share-threads" target="_blank" rel="noopener">Threads</a>
+      </div>
+      <button id="share-more" class="link" type="button" hidden>ほかの方法</button>
+    </div></section>
+    <section id="group-sec"><h2>境内・すぐ近くの神社</h2><p class="note">距離による推定です。隣の別の神社が混じることがあります。</p><ul id="group"></ul></section>
+    <section id="deity-sec"><h2>神さま</h2><p id="deity-now"></p><button id="choose" class="solid" type="button">神さまを選び直す・足す</button></section>
+    <section id="popular-sec" hidden><h2>多く灯った神社</h2><ul id="popular"></ul></section>
+    <section id="rank-sec"><h2>多い都道府県</h2><ul id="rank"></ul></section>
+    <section id="map-sec"><h2>拡大できる地図</h2><p>通りの名前まで見える地図で、神社の点を押して探せます。</p><button id="openmap" class="solid" type="button">地図を開く</button></section>
+    <section id="about-sec"><h2>この地図について</h2><div id="about"></div><button id="again" class="link" type="button">ほかの神社で探し直す</button></section>
+  </div></section>
+</div>
+
+<header id="bar" hidden>
+  <div><button id="b-back" type="button">戻る</button><button id="b-all" type="button">全国</button></div>
+  <div><button id="b-sound" type="button" aria-pressed="false" aria-label="音の入切">音 <span class="state">切</span></button><button id="b-share" type="button">共有</button></div>
+</header>
+<div id="rail" aria-hidden="true" hidden><i></i></div>
+
+<!-- 下から出る紙 -->
+<div id="veil" hidden></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h" hidden>
+  <div class="head"><h2 id="sheet-h" tabindex="-1"></h2><button id="sheet-x" type="button">閉じる</button></div>
+  <div id="sheet-body"></div>
+  <div id="sheet-foot"></div>
+</div>
+<p id="error" role="alert" hidden></p>
+
+<script src="data.js"></script>
+<script src="japan.js"></script>
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script src="scene.js"></script>
+<script src="sound.js"></script>
+<script src="draw-map.js"></script>
+<script src="draw-road.js"></script>
+<script src="stage.js"></script>
+<script src="office.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
